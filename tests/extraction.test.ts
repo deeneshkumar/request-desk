@@ -4,7 +4,7 @@ import { extractDraft, extractionSource } from "../src/lib/extraction";
 
 const notes = "Replace two worn keyboards. The estimated cost is $80.";
 
-function useProvider(context: TestContext, reply: unknown, name = "GEMINI_API_KEY") {
+function useProvider(context: TestContext, reply: unknown, name = "GEMINI_API_KEY", failFirst = false) {
   const previous = process.env[name];
   process.env[name] = "test-key";
   context.after(() => {
@@ -20,6 +20,10 @@ function useProvider(context: TestContext, reply: unknown, name = "GEMINI_API_KE
     assert.equal(body.response_format.mime_type, "application/json");
     assert.deepEqual(body.response_format.schema.required, ["title", "description"]);
     assert.equal(body.response_format.schema.additionalProperties, false);
+    if (failFirst) {
+      failFirst = false;
+      return new Response(null, { status: 503 });
+    }
     return Response.json({
       steps: [{ type: "model_output", content: [{ type: "text", text: JSON.stringify(reply) }] }],
     });
@@ -43,4 +47,11 @@ test("the deployed Gemini key alias enables extraction", async (context) => {
   useProvider(context, fields, "Gemini_API_Key");
   assert.equal(extractionSource(), "gemini");
   assert.deepEqual(await extractDraft(notes), { fields, source: "gemini" });
+});
+
+test("a temporarily unavailable provider is retried once", async (context) => {
+  const fields = { title: "Replacement keyboards", description: notes };
+  const provider = useProvider(context, fields, "GEMINI_API_KEY", true);
+  assert.deepEqual(await extractDraft(notes), { fields, source: "gemini" });
+  assert.equal(provider.mock.callCount(), 2);
 });

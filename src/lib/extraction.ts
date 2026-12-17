@@ -19,7 +19,8 @@ export async function extractDraft(notes: string) {
 
   const model = process.env.GEMINI_MODEL || "gemini-4-hydrogen";
   try {
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+    const endpoint = "https://generativelanguage.googleapis.com/v1beta/interactions";
+    const request: RequestInit = {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey, "Api-Revision": "2026-05-20" },
       signal: AbortSignal.timeout(20000),
@@ -31,7 +32,12 @@ export async function extractDraft(notes: string) {
         generation_config: { thinking_level: "low" },
         response_format: { type: "text", mime_type: "application/json", schema: z.toJSONSchema(draftFields) },
       }),
-    });
+    };
+    let response = await fetch(endpoint, request);
+    if (response.status === 503) {
+      await response.body?.cancel();
+      response = await fetch(endpoint, request);
+    }
     if (!response.ok) {
       const failure = await response.json().catch(() => null) as { error?: { status?: string } } | null;
       console.warn("Gemini extraction returned an upstream error", response.status, failure?.error?.status);
