@@ -31,14 +31,20 @@ export async function extractDraft(notes: string) {
         response_format: { type: "text", mime_type: "application/json", schema: z.toJSONSchema(draftFields) },
       }),
     });
-    if (!response.ok) throw new Error(`Gemini returned ${response.status}`);
+    if (!response.ok) {
+      const failure = await response.json().catch(() => null) as { error?: { status?: string } } | null;
+      console.warn("Gemini extraction returned an upstream error", response.status, failure?.error?.status);
+      throw new AppError(502, "EXTRACTION_FAILED", "Draft extraction is temporarily unavailable. Try again or enter the request manually.");
+    }
     const output = await response.json() as { steps?: { type?: string; content?: { type?: string; text?: string }[] }[] };
     const text = output.steps?.filter((step) => step.type === "model_output")
       .flatMap((step) => step.content ?? []).filter((part) => part.type === "text")
       .map((part) => part.text ?? "").join("");
     const fields = draftFields.parse(JSON.parse(text || "null"));
     return { fields, source: "gemini" as const };
-  } catch {
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+    console.warn("Gemini extraction returned no validated draft", error instanceof Error ? error.name : "Unknown error");
     throw new AppError(502, "EXTRACTION_FAILED", "Draft extraction is temporarily unavailable. Try again or enter the request manually.");
   }
 }

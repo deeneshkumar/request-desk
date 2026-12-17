@@ -38,7 +38,8 @@ function supabase(project: string, key: string): Store {
     try {
       const response = await fetch(url, { method, headers, body: JSON.stringify(body), cache: "no-store", signal: AbortSignal.timeout(10000) });
       if (!response.ok) throw new Error(`PostgREST returned ${response.status}`);
-      return response.status === 204 ? undefined as T : await response.json() as T;
+      if (response.status === 204 || prefer === "return=minimal") return undefined as T;
+      return await response.json() as T;
     } catch {
       throw new AppError(503, "STORAGE_UNAVAILABLE", "The request store is temporarily unavailable.");
     }
