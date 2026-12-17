@@ -17,7 +17,7 @@ export async function extractDraft(notes: string) {
     return { fields: draftFields.parse({ title, description: notes.slice(0, 4000) }), source: "local" as const };
   }
 
-  const model = process.env.GEMINI_MODEL || "gemini-4-hydrogen";
+  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
   try {
     const endpoint = "https://generativelanguage.googleapis.com/v1beta/interactions";
     const request: RequestInit = {

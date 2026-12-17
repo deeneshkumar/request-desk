@@ -33,7 +33,7 @@ npm run build
 | `SUPABASE_SECRET_KEY` | Server-only Supabase secret key. The legacy `SUPABASE_SERVICE_ROLE_KEY` also works. |
 | `SESSION_SECRET` | At least 32 characters. Required on Vercel. Generate with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. |
 | `GEMINI_API_KEY` | Server-only Gemini API key. The application also accepts `Gemini_API_Key`. Without a key the UI identifies extraction as a local preview. |
-| `GEMINI_MODEL` | Optional model override. Defaults to `gemini-4-hydrogen`. Use a model that supports structured outputs through the Interactions API. |
+| `GEMINI_MODEL` | Optional model override. Defaults to `gemini-3.5-flash-lite`. Use a model that supports structured outputs through the Interactions API. |
 
 Local environment variables can be set in `.env.local` using `.env.example` as a template. Keep secret values out of Git and browser code. [Supabase Data API](https://supabase.com/docs/guides/api) · [Gemini structured output](https://aistudio.google.com/docs/structured-output)
 
