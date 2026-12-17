@@ -1,0 +1,39 @@
+import assert from "node:assert/strict";
+import test, { type TestContext } from "node:test";
+import { extractDraft } from "../src/lib/extraction";
+
+const notes = "Replace two worn keyboards. The estimated cost is $80.";
+
+function useProvider(context: TestContext, reply: unknown) {
+  const previous = process.env.GEMINI_API_KEY;
+  process.env.GEMINI_API_KEY = "test-key";
+  context.after(() => {
+    if (previous === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = previous;
+  });
+
+  return context.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+    assert.equal(url, "https://generativelanguage.googleapis.com/v1beta/interactions");
+    const body = JSON.parse(String(init.body));
+    assert.equal(body.input, notes);
+    assert.equal(body.store, false);
+    assert.equal(body.response_format.mime_type, "application/json");
+    assert.deepEqual(body.response_format.schema.required, ["title", "description"]);
+    assert.equal(body.response_format.schema.additionalProperties, false);
+    return Response.json({
+      steps: [{ type: "model_output", content: [{ type: "text", text: JSON.stringify(reply) }] }],
+    });
+  });
+}
+
+test("the provider receives a strict schema and only returns validated draft fields", async (context) => {
+  const fields = { title: "Replacement keyboards", description: notes };
+  const provider = useProvider(context, fields);
+  assert.deepEqual(await extractDraft(notes), { fields, source: "gemini" });
+  assert.equal(provider.mock.callCount(), 1);
+});
+
+test("malformed provider fields fail without supplying editable workflow values", async (context) => {
+  useProvider(context, { title: "Replacement keyboards", description: notes, status: "approved" });
+  await assert.rejects(extractDraft(notes), { status: 502, code: "EXTRACTION_FAILED" });
+});

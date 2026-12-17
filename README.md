@@ -2,6 +2,8 @@
 
 Request Desk lets Creators draft and submit internal requests and lets Reviewers resolve the submitted queue. Each request carries a timestamped activity history. Creators can paste notes, extract structured draft fields, review the result, and save it as a draft.
 
+[Watch the local workflow walkthrough](https://github.com/deeneshkumar/request-desk/releases/tag/v1.0.0)
+
 ## Run locally
 
 Use Node.js 20.9 or newer.
