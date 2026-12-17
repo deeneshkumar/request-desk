@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import test, { type TestContext } from "node:test";
-import { extractDraft } from "../src/lib/extraction";
+import { extractDraft, extractionSource } from "../src/lib/extraction";
 
 const notes = "Replace two worn keyboards. The estimated cost is $80.";
 
-function useProvider(context: TestContext, reply: unknown) {
-  const previous = process.env.GEMINI_API_KEY;
-  process.env.GEMINI_API_KEY = "test-key";
+function useProvider(context: TestContext, reply: unknown, name = "GEMINI_API_KEY") {
+  const previous = process.env[name];
+  process.env[name] = "test-key";
   context.after(() => {
-    if (previous === undefined) delete process.env.GEMINI_API_KEY;
-    else process.env.GEMINI_API_KEY = previous;
+    if (previous === undefined) delete process.env[name];
+    else process.env[name] = previous;
   });
 
   return context.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
@@ -36,4 +36,11 @@ test("the provider receives a strict schema and only returns validated draft fie
 test("malformed provider fields fail without supplying editable workflow values", async (context) => {
   useProvider(context, { title: "Replacement keyboards", description: notes, status: "approved" });
   await assert.rejects(extractDraft(notes), { status: 502, code: "EXTRACTION_FAILED" });
+});
+
+test("the deployed Gemini key alias enables extraction", async (context) => {
+  const fields = { title: "Replacement keyboards", description: notes };
+  useProvider(context, fields, "Gemini_API_Key");
+  assert.equal(extractionSource(), "gemini");
+  assert.deepEqual(await extractDraft(notes), { fields, source: "gemini" });
 });

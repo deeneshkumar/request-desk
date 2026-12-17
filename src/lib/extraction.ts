@@ -1,8 +1,16 @@
 import { z } from "zod";
 import { AppError, draftFields } from "./workflow";
 
+function geminiKey() {
+  return process.env.GEMINI_API_KEY?.trim() || process.env.Gemini_API_Key?.trim();
+}
+
+export function extractionSource() {
+  return geminiKey() ? "gemini" : "local";
+}
+
 export async function extractDraft(notes: string) {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = geminiKey();
   if (!apiKey) {
     const firstLine = notes.split(/\n|(?<=[.!?])\s/, 1)[0].trim();
     const title = firstLine.replace(/[.!?]$/, "").slice(0, 100).trim() || "New request";

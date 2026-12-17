@@ -1,3 +1,4 @@
+import { extractionSource } from "@/lib/extraction";
 import { parseBody, respond } from "@/lib/http";
 import { listRequests, seedWorkspace } from "@/lib/requests";
 import { actorId, readSession, startSession, writeSession } from "@/lib/session";
@@ -10,6 +11,6 @@ export function POST(request: Request) {
     const session = existing ? { ...existing, role: role ?? existing.role } : startSession(role);
     const requests = existing ? await listRequests(session) : await seedWorkspace(session);
     if (!existing || role) await writeSession(session);
-    return { role: session.role, actorId: actorId(session), requests, extraction: process.env.GEMINI_API_KEY ? "gemini" : "local" };
+    return { role: session.role, actorId: actorId(session), requests, extraction: extractionSource() };
   });
 }

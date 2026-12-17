@@ -76,8 +76,8 @@ function supabase(project: string, key: string): Store {
 }
 
 export function getStore(): Store {
-  const project = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SECRET_KEY;
+  const project = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (project && key) return supabase(project, key);
   if (project || key || process.env.VERCEL) {
     throw new AppError(503, "STORAGE_CONFIGURATION", "Configure both Supabase environment variables to open the workspace.");

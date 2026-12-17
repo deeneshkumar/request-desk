@@ -29,10 +29,10 @@ npm run build
 
 | Variable | Purpose |
 | --- | --- |
-| `SUPABASE_URL` | Supabase project URL. Set together with `SUPABASE_SECRET_KEY`. Required on Vercel. |
-| `SUPABASE_SECRET_KEY` | Server-only Supabase secret key. Legacy `service_role` keys also work. Required on Vercel. |
+| `SUPABASE_URL` | Supabase project URL. The Vercel integration can also provide this as `NEXT_PUBLIC_SUPABASE_URL`. |
+| `SUPABASE_SECRET_KEY` | Server-only Supabase secret key. The legacy `SUPABASE_SERVICE_ROLE_KEY` also works. |
 | `SESSION_SECRET` | At least 32 characters. Required on Vercel. Generate with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. |
-| `GEMINI_API_KEY` | Server-only Gemini API key. Enables live extraction. Without it the UI identifies extraction as a local preview. |
+| `GEMINI_API_KEY` | Server-only Gemini API key. The application also accepts `Gemini_API_Key`. Without a key the UI identifies extraction as a local preview. |
 | `GEMINI_MODEL` | Optional model override. Defaults to `gemini-4-neon`. Use a model that supports structured outputs through the Interactions API. |
 
 Local environment variables can be set in `.env.local` using `.env.example` as a template. Keep secret values out of Git and browser code. [Supabase Data API](https://supabase.com/docs/guides/api) · [Gemini structured output](https://aistudio.google.com/docs/structured-output)
